@@ -1,0 +1,323 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tic Tac Toe Game</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-family: 'Segoe UI', sans-serif;
+    background: linear-gradient(135deg, #17152f, #30245b);
+    color: white;
+}
+
+.game-container {
+    width: 90%;
+    max-width: 420px;
+    padding: 30px 20px;
+    text-align: center;
+    border-radius: 25px;
+    background: rgba(255,255,255,0.08);
+    box-shadow: 0 15px 50px rgba(0,0,0,0.3);
+}
+
+h1 {
+    font-size: 36px;
+    color: #f5c66b;
+}
+
+.subtitle {
+    color: #c8c3dc;
+    margin: 8px 0 25px;
+}
+
+.scoreboard {
+    display: flex;
+    justify-content: space-around;
+    margin-bottom: 25px;
+}
+
+.score {
+    background: rgba(255,255,255,0.08);
+    padding: 12px 25px;
+    border-radius: 15px;
+}
+
+.score h2 {
+    font-size: 28px;
+    margin-top: 5px;
+}
+
+.x {
+    color: #ff7b91;
+    font-weight: bold;
+}
+
+.o {
+    color: #6edbff;
+    font-weight: bold;
+}
+
+#status {
+    margin-bottom: 20px;
+    color: #f5c66b;
+    font-size: 19px;
+}
+
+.board {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 25px;
+}
+
+.cell {
+    aspect-ratio: 1;
+    border: none;
+    border-radius: 15px;
+    background: #413568;
+    color: white;
+    font-size: 48px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.25s;
+}
+
+.cell:hover:not(:disabled) {
+    background: #594b89;
+    transform: scale(1.04);
+}
+
+.cell:disabled {
+    cursor: default;
+}
+
+.cell.x {
+    color: #ff7b91;
+}
+
+.cell.o {
+    color: #6edbff;
+}
+
+.cell.winner {
+    background: #3c805e;
+    animation: pulse 0.5s infinite alternate;
+}
+
+@keyframes pulse {
+    from { transform: scale(1); }
+    to { transform: scale(1.06); }
+}
+
+.buttons {
+    display: flex;
+    gap: 12px;
+}
+
+.buttons button {
+    flex: 1;
+    padding: 13px 8px;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    font-weight: bold;
+    transition: 0.2s;
+}
+
+#restart {
+    background: #f5c66b;
+    color: #241d3c;
+}
+
+#reset {
+    background: #66578e;
+    color: white;
+}
+
+.buttons button:hover {
+    transform: translateY(-3px);
+}
+
+@media (max-width: 400px) {
+    .cell { font-size: 38px; }
+    .game-container { padding: 22px 14px; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="game-container">
+
+    <h1>❌ Tic Tac Toe ⭕</h1>
+    <p class="subtitle">Challenge your friend!</p>
+
+    <div class="scoreboard">
+        <div class="score">
+            <span class="x">Player X</span>
+            <h2 id="scoreX">0</h2>
+        </div>
+
+        <div class="score">
+            <span class="o">Player O</span>
+            <h2 id="scoreO">0</h2>
+        </div>
+    </div>
+
+    <h3 id="status">Player X's Turn</h3>
+
+    <div class="board" id="board">
+        <button class="cell"></button>
+        <button class="cell"></button>
+        <button class="cell"></button>
+        <button class="cell"></button>
+        <button class="cell"></button>
+        <button class="cell"></button>
+        <button class="cell"></button>
+        <button class="cell"></button>
+        <button class="cell"></button>
+    </div>
+
+    <div class="buttons">
+        <button id="restart">🔄 Play Again</button>
+        <button id="reset">Reset Score</button>
+    </div>
+
+</div>
+
+<script>
+
+const cells = document.querySelectorAll(".cell");
+const statusText = document.getElementById("status");
+
+let currentPlayer = "X";
+let gameActive = true;
+let board = ["", "", "", "", "", "", "", "", ""];
+
+let scoreX = 0;
+let scoreO = 0;
+
+const winningCombinations = [
+    [0, 1, 2],
+    [3, 4, 5],
+    [6, 7, 8],
+    [0, 3, 6],
+    [1, 4, 7],
+    [2, 5, 8],
+    [0, 4, 8],
+    [2, 4, 6]
+];
+
+cells.forEach((cell, index) => {
+
+    cell.addEventListener("click", () => {
+
+        if (board[index] !== "" || !gameActive) {
+            return;
+        }
+
+        board[index] = currentPlayer;
+        cell.textContent = currentPlayer;
+
+        cell.classList.add(currentPlayer.toLowerCase());
+        cell.disabled = true;
+
+        checkWinner();
+
+    });
+
+});
+
+function checkWinner() {
+
+    let winningCombo = winningCombinations.find(combo =>
+        combo.every(index => board[index] === currentPlayer)
+    );
+
+    if (winningCombo) {
+
+        statusText.textContent =
+            `🎉 Player ${currentPlayer} Wins!`;
+
+        winningCombo.forEach(index => {
+            cells[index].classList.add("winner");
+        });
+
+        if (currentPlayer === "X") {
+            scoreX++;
+            document.getElementById("scoreX").textContent = scoreX;
+        } else {
+            scoreO++;
+            document.getElementById("scoreO").textContent = scoreO;
+        }
+
+        gameActive = false;
+        return;
+    }
+
+    if (!board.includes("")) {
+        statusText.textContent = "🤝 It's a Draw!";
+        gameActive = false;
+        return;
+    }
+
+    currentPlayer = currentPlayer === "X" ? "O" : "X";
+
+    statusText.textContent =
+        `Player ${currentPlayer}'s Turn`;
+}
+
+function restartGame() {
+
+    board = ["", "", "", "", "", "", "", "", ""];
+
+    currentPlayer = "X";
+    gameActive = true;
+
+    cells.forEach(cell => {
+
+        cell.textContent = "";
+        cell.disabled = false;
+
+        cell.classList.remove(
+            "x", "o", "winner"
+        );
+
+    });
+
+    statusText.textContent = "Player X's Turn";
+}
+
+document.getElementById("restart")
+    .addEventListener("click", restartGame);
+
+document.getElementById("reset")
+    .addEventListener("click", () => {
+
+        scoreX = 0;
+        scoreO = 0;
+
+        document.getElementById("scoreX").textContent = 0;
+        document.getElementById("scoreO").textContent = 0;
+
+        restartGame();
+
+    });
+
+</script>
+
+</body>
+</html>
